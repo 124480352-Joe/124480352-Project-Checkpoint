@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block right %}<a href="javascript:history.back()">&lsaquo; Back to claim queue</a>{% endblock %}
+{% block body %}
+<div class="cols">
+  <div class="panel" id="left"></div>
+  <div class="panel">
+    <h2 id="evtitle">Evidence</h2>
+    <details id="panel"><summary>Open the evidence</summary><div id="evidence"></div></details>
+    <div id="msg"></div>
+    <div class="actions">
+      <button id="approve" disabled>Approve</button>
+      <button id="edit">Edit</button>
+      <button id="reject">Reject</button>
+    </div>
+    <div id="editbox" style="display:none">
+      <label for="newverdict">New verdict</label>
+      <select id="newverdict"><option>Supported</option><option>Contradicted</option><option>Not enough evidence</option></select>
+      <label for="note">Note (optional)</label><input id="note" type="text">
+      <p><button class="primary" id="saveedit">Save edit</button></p>
+    </div>
+    <p class="hint" id="lockhint">Approve unlocks once the evidence has been opened.</p>
+  </div>
+</div>
+<script>
+const cardId = "{{ card_id }}";
+let card = null;
+function esc(s) { const d = document.createElement("div"); d.textContent = s || ""; return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : "#"; }
+function names(ids, map) { return ids.map(i => map[i] || i).join(", ") || "none"; }
+async function load() {
+  card = await (await fetch("/api/cards/" + cardId)).json();
+  const map = card.source_names;
+  const verdict = card.status === "check_unavailable" ? "Check unavailable" : (card.verdict || "Checking");
+  document.getElementById("left").innerHTML =
+    '<small class="hint">Claim</small><h2>' + esc(card.claim_text) + '</h2>' +
+    '<p><span class="pill ' + ((verdict === "Supported" || verdict === "Contradicted") ? verdict : "Notenough") + '">' + esc(verdict) +
+    '</span> <small class="hint">AI-suggested</small></p>' +
+    '<p>' + esc(card.reason) + '</p>' +
+    '<p><strong>Checked against:</strong> ' + esc(names(card.checked, map)) + '</p>' +
+    '<p class="hint">Chosen for this debate: ' + esc(names(card.selected, map)) + '</p>' +
+    (card.retrieval && (card.retrieval.timed_out.length || card.retrieval.failed.length)
+      ? '<div class="banner">No reply in time from: ' + esc(names(card.retrieval.timed_out.concat(card.retrieval.failed), map)) + '</div>' : "") +
+    (card.on_brief ? "" : '<p class="hint">Off-brief: this topic was not in the debate brief.</p>') +
+    '<small class="hint">Said by ' + esc(card.speaker) + ': “' + esc(card.original_text) + '”</small>' +
+    (card.decision ? '<p><strong>Decision: ' + esc(card.decision) + '</strong> ' + esc(card.edited_verdict) + ' ' + esc(card.decision_note) + '</p>' : "");
+  document.getElementById("evtitle").textContent = "Evidence from " + card.evidence.length + " item(s)";
+  document.getElementById("evidence").innerHTML = card.evidence.map(e =>
+    '<div class="evidence"><strong>' + esc(e.title) + '</strong><small>' + esc(map[e.source_id] || e.source_id) +
+    ' · published ' + esc(e.published) + ' · retrieved ' + esc(e.retrieved_at) + '</small><p>' + esc(e.text) +
+    '</p><small><a href="' + esc(safeUrl(e.url)) + '" rel="noopener noreferrer">' + esc(e.url) + '</a> · fingerprint ' + esc(e.content_hash) + '</small></div>').join("") || "<p>No evidence was found.</p>";
+  refreshButtons();
+}
+function refreshButtons() {
+  const decided = !!card.decision;
+  document.getElementById("approve").disabled = decided || !card.evidence_opened || card.status !== "checked";
+  document.getElementById("edit").disabled = decided;
+  document.getElementById("reject").disabled = decided;
+  document.getElementById("lockhint").style.display = (card.evidence_opened || decided) ? "none" : "block";
+}
+document.getElementById("panel").addEventListener("toggle", async (ev) => {
+  if (ev.target.open && !card.evidence_opened) {
+    await fetch("/api/cards/" + cardId + "/opened", {method: "POST"});
+    card.evidence_opened = true; refreshButtons();
+  }
+});
+async function decide(body) {
+  const reply = await fetch("/api/cards/" + cardId + "/decision", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const data = await reply.json();
+  if (!reply.ok) { document.getElementById("msg").innerHTML = '<div class="error">' + esc(data.error) + '</div>'; return; }
+  document.getElementById("msg").innerHTML = ""; document.getElementById("editbox").style.display = "none"; load();
+}
+document.getElementById("approve").onclick = () => decide({decision: "approve"});
+document.getElementById("reject").onclick = () => decide({decision: "reject"});
+document.getElementById("edit").onclick = () => { document.getElementById("editbox").style.display = "block"; };
+document.getElementById("saveedit").onclick = () => decide({decision: "edit", edited_verdict: document.getElementById("newverdict").value, note: document.getElementById("note").value});
+load();
+</script>
+{% endblock %}

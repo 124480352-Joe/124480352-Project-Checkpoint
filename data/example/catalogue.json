@@ -1,0 +1,26 @@
+[
+  {
+    "source_id": "city_stats",
+    "name": "City Statistics Office",
+    "domain": "stats.city.example",
+    "kind": "statistics",
+    "primary": true,
+    "description": "Official figures for the city (example data)."
+  },
+  {
+    "source_id": "council_docs",
+    "name": "Council budget documents",
+    "domain": "council.city.example",
+    "kind": "documents",
+    "primary": true,
+    "description": "Pages from the council's published budget and reports (example data)."
+  },
+  {
+    "source_id": "factchecks",
+    "name": "Published fact-checks",
+    "domain": "factchecks.example",
+    "kind": "fact-checks",
+    "primary": false,
+    "description": "Fact-check records in the ClaimReview format (example data)."
+  }
+]

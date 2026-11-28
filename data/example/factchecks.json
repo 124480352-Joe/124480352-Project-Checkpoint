@@ -1,0 +1,52 @@
+[
+  {
+    "@type": "ClaimReview",
+    "evidence_id": "FC-01",
+    "datePublished": "2025-11-02",
+    "url": "https://factchecks.example/city/bus-fares",
+    "claimReviewed": "Bus fares have doubled",
+    "reviewRating": {
+      "alternateName": "False"
+    },
+    "title": "Bus fares in the city have not doubled",
+    "text": "Rated False. The adult single fare rose by 20 percent between 2023 and 2025, not 100 percent.",
+    "facts": [
+      {
+        "kind": "change",
+        "topic": "bus fare",
+        "keywords": [
+          "bus fare",
+          "bus fares"
+        ],
+        "from_year": 2023,
+        "to_year": 2025,
+        "ratio": 1.2
+      }
+    ]
+  },
+  {
+    "@type": "ClaimReview",
+    "evidence_id": "FC-02",
+    "datePublished": "2025-10-12",
+    "url": "https://factchecks.example/city/rents",
+    "claimReviewed": "Rents have doubled since 2020",
+    "reviewRating": {
+      "alternateName": "False"
+    },
+    "title": "Rents in the city are up 50 percent, not 100 percent",
+    "text": "Rated False. Median rent rose 50 percent between 2020 and 2025.",
+    "facts": [
+      {
+        "kind": "change",
+        "topic": "rent",
+        "keywords": [
+          "rent",
+          "rents"
+        ],
+        "from_year": 2020,
+        "to_year": 2025,
+        "ratio": 1.5
+      }
+    ]
+  }
+]

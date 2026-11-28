@@ -1,0 +1,22 @@
+{
+  "title": "Northgate council election debate",
+  "topics": [
+    "housing",
+    "transport",
+    "jobs"
+  ],
+  "key_terms": [
+    "waiting list",
+    "bus fare",
+    "rent",
+    "homes",
+    "cycle lanes",
+    "transport budget",
+    "unemployment"
+  ],
+  "source_ids": [
+    "northgate_stats",
+    "council_docs",
+    "factchecks"
+  ]
+}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block right %}<span id="state">Listening</span>{% endblock %}
+{% block body %}
+<div id="banner"></div>
+<div class="cols">
+  <div class="panel"><h2>Transcript</h2><div id="transcript"></div></div>
+  <div class="panel"><h2>Claim queue</h2><div id="cards"><p class="hint">No claims yet.</p></div></div>
+</div>
+<p class="hint">Highlighted lines were picked out as claims. Select a card to open it.</p>
+<script>
+const sessionId = "{{ session_id }}";
+function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+function pill(c) {
+  if (c.status === "checking") return '<span class="pill checking">Checking</span>';
+  if (c.status === "check_unavailable") return '<span class="pill check_unavailable">Check unavailable</span>';
+  const v = c.edited_verdict || c.verdict;
+  const cls = (v === "Supported" || v === "Contradicted") ? v : "Notenough";
+  return '<span class="pill ' + cls + '">' + esc(v) + '</span>';
+}
+async function poll() {
+  const data = await (await fetch("/api/sessions/" + sessionId + "/cards")).json();
+  document.getElementById("banner").innerHTML = data.banner ? '<div class="banner">' + esc(data.banner) + '</div>' : "";
+  document.getElementById("state").textContent = data.finished ? "Debate finished" : "Listening";
+  const claimIds = new Set(data.cards.map(c => c.card_id.split("-c")[0]));
+  document.getElementById("transcript").innerHTML = data.transcript.map(l =>
+    '<div class="line ' + (claimIds.has(l.segment_id) ? "claim" : "") + '"><small>' + esc(l.speaker) + '</small>' + esc(l.text) + '</div>').join("");
+  if (data.cards.length) {
+    document.getElementById("cards").innerHTML = data.cards.map(c =>
+      '<a class="card" href="/card/' + c.card_id + '"><span>' + esc(c.claim_text) +
+      '<small>' + (c.on_brief ? "" : "Off-brief · ") + (c.decision ? "Decision: " + c.decision + " · " : "") +
+      c.checked.length + ' source(s) checked</small></span>' + pill(c) + '</a>').join("");
+  }
+  if (!data.finished || data.cards.some(c => c.status === "checking")) setTimeout(poll, 1000);
+}
+poll();
+</script>
+{% endblock %}

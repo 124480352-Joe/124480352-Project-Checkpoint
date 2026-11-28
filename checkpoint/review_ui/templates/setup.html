@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block right %}New debate{% endblock %}
+{% block body %}
+<div class="cols">
+  <div class="panel">
+    <h2>Debate brief</h2>
+    <label for="title">Title</label>
+    <input id="title" type="text" value="Debate between Candidate A and Candidate B">
+    <label for="topics">Topics (up to 3, separated by commas)</label>
+    <input id="topics" type="text" value="Topic 1, Topic 2, Topic 3">
+    <label for="terms">Key terms (separated by commas)</label>
+    <input id="terms" type="text" value="waiting list, bus fare, rent, homes, cycle lanes, transport budget, unemployment">
+    <p class="hint">The brief helps CheckPoint recognise claims on these topics. A claim on another topic is still checked and tagged "Off-brief".</p>
+  </div>
+  <div class="panel">
+    <h2>Sources that count as evidence</h2>
+    <div id="sources"></div>
+    <div id="warn"></div>
+    <p class="hint">Every claim card will list which of these were checked.</p>
+  </div>
+</div>
+<div id="message"></div>
+<p><button class="primary" id="start">Start debate</button></p>
+<script>
+const box = document.getElementById("sources");
+function selected() { return [...box.querySelectorAll("input:checked")].map(i => i.value); }
+function refresh() {
+  box.querySelectorAll(".source").forEach(d => d.classList.toggle("on", d.querySelector("input").checked));
+  document.getElementById("warn").innerHTML = selected().length === 1
+    ? '<div class="warn">Only one source is selected. Verdicts will reflect that source alone.</div>' : "";
+}
+fetch("/api/sources").then(r => r.json()).then(list => {
+  list.forEach(s => {
+    const d = document.createElement("label");
+    d.className = "source";
+    d.innerHTML = '<input type="checkbox" checked value="' + s.source_id + '"><span>' + s.name +
+                  '<small>' + s.kind + (s.primary ? ", primary source" : ", secondary source") + '</small></span>';
+    d.querySelector("input").addEventListener("change", refresh);
+    box.appendChild(d);
+  });
+  refresh();
+});
+function split(v) { return v.split(",").map(x => x.trim()).filter(Boolean); }
+document.getElementById("start").addEventListener("click", async () => {
+  const body = {title: document.getElementById("title").value, topics: split(document.getElementById("topics").value),
+                key_terms: split(document.getElementById("terms").value), source_ids: selected()};
+  const reply = await fetch("/api/sessions", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const data = await reply.json();
+  if (!reply.ok) { document.getElementById("message").innerHTML = '<div class="error"></div>';
+                   document.querySelector("#message .error").textContent = data.error; return; }
+  await fetch("/api/sessions/" + data.session_id + "/start", {method: "POST"});
+  location.href = "/live/" + data.session_id;
+});
+</script>
+{% endblock %}

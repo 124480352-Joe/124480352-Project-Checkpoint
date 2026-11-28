@@ -1,0 +1,26 @@
+[
+  {
+    "source_id": "northgate_stats",
+    "name": "Northgate Statistics Office",
+    "domain": "stats.northgate.example",
+    "kind": "statistics",
+    "primary": true,
+    "description": "Official figures for the fictional city of Northgate (made-up data)."
+  },
+  {
+    "source_id": "council_docs",
+    "name": "Council budget documents",
+    "domain": "council.northgate.example",
+    "kind": "documents",
+    "primary": true,
+    "description": "Pages from the fictional Northgate council's published budget and reports (made-up data)."
+  },
+  {
+    "source_id": "factchecks",
+    "name": "Published fact-checks",
+    "domain": "factchecks.example",
+    "kind": "fact-checks",
+    "primary": false,
+    "description": "Fact-check records in the ClaimReview format (made-up data)."
+  }
+]

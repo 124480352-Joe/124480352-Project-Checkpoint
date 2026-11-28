@@ -1,0 +1,173 @@
+[
+  {
+    "evidence_id": "ST-01",
+    "title": "Council housing waiting list, 2022 to 2025",
+    "published": "2025-12-01",
+    "url": "https://stats.northgate.example/housing/waiting-list",
+    "text": "Households on the council housing waiting list fell from 4,200 in 2022 to 2,800 in 2025.",
+    "facts": [
+      {
+        "kind": "change",
+        "topic": "waiting list",
+        "keywords": [
+          "waiting list"
+        ],
+        "from_year": 2022,
+        "to_year": 2025,
+        "ratio": 0.667
+      },
+      {
+        "kind": "level",
+        "topic": "waiting list",
+        "keywords": [
+          "waiting list"
+        ],
+        "year": 2022,
+        "value": 4200,
+        "unit": ""
+      },
+      {
+        "kind": "level",
+        "topic": "waiting list",
+        "keywords": [
+          "waiting list"
+        ],
+        "year": 2025,
+        "value": 2800,
+        "unit": ""
+      }
+    ]
+  },
+  {
+    "evidence_id": "ST-02",
+    "title": "Median monthly rent, 2020 to 2025",
+    "published": "2025-12-01",
+    "url": "https://stats.northgate.example/housing/rent",
+    "text": "Median monthly rent rose from 900 euro in 2020 to 1,350 euro in 2025, an increase of 50 percent.",
+    "facts": [
+      {
+        "kind": "change",
+        "topic": "rent",
+        "keywords": [
+          "rent",
+          "rents"
+        ],
+        "from_year": 2020,
+        "to_year": 2025,
+        "ratio": 1.5
+      },
+      {
+        "kind": "level",
+        "topic": "rent",
+        "keywords": [
+          "rent",
+          "rents"
+        ],
+        "year": 2020,
+        "value": 900,
+        "unit": ""
+      },
+      {
+        "kind": "level",
+        "topic": "rent",
+        "keywords": [
+          "rent",
+          "rents"
+        ],
+        "year": 2025,
+        "value": 1350,
+        "unit": ""
+      }
+    ]
+  },
+  {
+    "evidence_id": "ST-03",
+    "title": "Estimated population, 2025",
+    "published": "2025-11-15",
+    "url": "https://stats.northgate.example/population",
+    "text": "The estimated population of Northgate in 2025 was 186,000 people.",
+    "facts": [
+      {
+        "kind": "level",
+        "topic": "residents",
+        "keywords": [
+          "residents",
+          "population"
+        ],
+        "year": 2025,
+        "value": 186000,
+        "unit": ""
+      }
+    ]
+  },
+  {
+    "evidence_id": "ST-04",
+    "title": "New homes completed, 2023 and 2024",
+    "published": "2025-06-30",
+    "url": "https://stats.northgate.example/housing/completions",
+    "text": "New homes completed in Northgate: 640 in 2023 and 810 in 2024.",
+    "facts": [
+      {
+        "kind": "level",
+        "topic": "homes",
+        "keywords": [
+          "homes",
+          "houses"
+        ],
+        "year": 2023,
+        "value": 640,
+        "unit": ""
+      },
+      {
+        "kind": "level",
+        "topic": "homes",
+        "keywords": [
+          "homes",
+          "houses"
+        ],
+        "year": 2024,
+        "value": 810,
+        "unit": ""
+      }
+    ]
+  },
+  {
+    "evidence_id": "ST-05",
+    "title": "Adult single bus fare, 2023 to 2025",
+    "published": "2025-12-01",
+    "url": "https://stats.northgate.example/transport/bus-fares",
+    "text": "The standard adult single bus fare rose from 2.00 euro in 2023 to 2.40 euro in 2025, an increase of 20 percent.",
+    "facts": [
+      {
+        "kind": "change",
+        "topic": "bus fare",
+        "keywords": [
+          "bus fare",
+          "bus fares"
+        ],
+        "from_year": 2023,
+        "to_year": 2025,
+        "ratio": 1.2
+      }
+    ]
+  },
+  {
+    "evidence_id": "ST-06",
+    "title": "Unemployment rate, 2021 and 2025",
+    "published": "2025-12-01",
+    "url": "https://stats.northgate.example/jobs/unemployment",
+    "text": "The unemployment rate in Northgate was 7.8 percent in 2021 and 5.1 percent in 2025.",
+    "facts": [
+      {
+        "kind": "level",
+        "topic": "unemployment",
+        "keywords": [
+          "unemployment"
+        ],
+        "year": 2025,
+        "value": 5.1,
+        "unit": "percent"
+      }
+    ]
+  }
+]

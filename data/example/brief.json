@@ -1,0 +1,22 @@
+{
+  "title": "Debate between Candidate A and Candidate B",
+  "topics": [
+    "housing",
+    "transport",
+    "jobs"
+  ],
+  "key_terms": [
+    "waiting list",
+    "bus fare",
+    "rent",
+    "homes",
+    "cycle lanes",
+    "transport budget",
+    "unemployment"
+  ],
+  "source_ids": [
+    "city_stats",
+    "council_docs",
+    "factchecks"
+  ]
+}
