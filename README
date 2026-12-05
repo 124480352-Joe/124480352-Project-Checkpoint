@@ -1,0 +1,32 @@
+CheckPoint: how to install, run and test
+
+CheckPoint helps a person fact-check a spoken debate as it happens. It turns the speech into text, picks out claims,
+checks them against the sources you choose, and shows a card for each claim with a verdict and the evidence behind it.
+A person approves, edits or rejects every card. This is a working prototype: speech recognition and the language model
+currently use simple stand-ins, so it runs offline with example data (a city and two candidates, A and B).
+
+To install it you need Python 3.10 or newer. Open a terminal in this folder, create a virtual environment and install
+the requirements by running these three commands one at a time. On Windows:
+_________
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+_________
+
+On Mac or Linux, use source .venv/bin/activate in place of the second command.
+
+To run it, start the application with the command below, then open http://127.0.0.1:5000 in your browser. Leave all the
+sources ticked and press Start debate. Cards appear over about a minute. Open a card, read the evidence, then approve,
+edit or reject it. To see the source choice working, run the debate again with the council budget documents unticked:
+the transport budget claim changes from Supported to Not enough evidence.
+_________
+python -m checkpoint
+_________
+
+To test it, run the command below. All the tests should pass within a few seconds.
+_________
+pytest
+_________
+
+The application code is in the checkpoint folder, with one module for each component. The example sources and debate
+script are in the data/example folder, and the automated tests are in the tests folder.
