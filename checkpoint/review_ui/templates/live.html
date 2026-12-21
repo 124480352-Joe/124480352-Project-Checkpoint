@@ -1,37 +1,97 @@
 {% extends "base.html" %}
-{% block right %}<span id="state">Listening</span>{% endblock %}
+{% block right %}<span id="title"></span>{% endblock %}
 {% block body %}
-<div id="banner"></div>
-<div class="cols">
-  <div class="panel"><h2>Transcript</h2><div id="transcript"></div></div>
-  <div class="panel"><h2>Claim queue</h2><div id="cards"><p class="hint">No claims yet.</p></div></div>
+<div class="strip">
+  <span class="state" id="statebox"><span class="dot"></span><span id="state">Listening</span></span>
+  <span class="chip" id="modes"></span>
+  <span class="chip counter" id="counters"></span>
+  <span class="chip micchip" id="mic" style="display:none">Microphone <span class="meter"><span id="level"></span></span> <b id="heard">0:00</b></span>
+  <button id="stop" class="bad" style="margin-left:auto">Stop debate</button>
 </div>
-<p class="hint">Highlighted lines were picked out as claims. Select a card to open it.</p>
+<div id="banner"></div>
+{% if demo_controls %}
+<details class="demo"><summary>Failure demo: switch a part off to show how CheckPoint copes</summary>
+  <div class="toggles" id="toggles">
+    <button data-part="transcriber">Speech recognition</button>
+    <button data-part="detector">Claim detection</button>
+    <button data-part="verifier">Checking service</button>
+    <button data-part="sources">Sources slow</button>
+  </div>
+</details>
+{% endif %}
+<div class="cols live">
+  <div class="panel"><h2>Transcript</h2><p class="lead">Highlighted lines were picked out as claims.</p><div class="scroll" id="transcript"></div></div>
+  <div class="panel"><h2>Claim queue <span class="chip" id="count">0</span></h2><p class="lead">Select a card to review the evidence and decide.</p><div class="scroll" id="cards"><div class="empty">No claims yet.</div></div></div>
+</div>
 <script>
 const sessionId = "{{ session_id }}";
-function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+let names = {};
+const modeNames = {scripted: "Scripted speech", whisper: "Whisper speech recognition", standin: "Rule-based stand-ins", local: "Local language model", http: "Online language model"};
+function esc(s) { const d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+function clock(s) { s = Math.round(s || 0); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
 function pill(c) {
-  if (c.status === "checking") return '<span class="pill checking">Checking</span>';
-  if (c.status === "check_unavailable") return '<span class="pill check_unavailable">Check unavailable</span>';
+  if (c.status === "checking") return '<span class="pill checking">… Checking</span>';
+  if (c.status === "check_unavailable") return '<span class="pill check_unavailable">⚠ Check unavailable</span>';
   const v = c.edited_verdict || c.verdict;
   const cls = (v === "Supported" || v === "Contradicted") ? v : "Notenough";
-  return '<span class="pill ' + cls + '">' + esc(v) + '</span>';
+  const icon = v === "Supported" ? "✓" : (v === "Contradicted" ? "✕" : "?");
+  return '<span class="pill ' + cls + '">' + icon + ' ' + esc(v) + '</span>';
 }
-async function poll() {
-  const data = await (await fetch("/api/sessions/" + sessionId + "/cards")).json();
+function render(data) {
+  document.getElementById("title").textContent = data.title;
   document.getElementById("banner").innerHTML = data.banner ? '<div class="banner">' + esc(data.banner) + '</div>' : "";
-  document.getElementById("state").textContent = data.finished ? "Debate finished" : "Listening";
+  document.getElementById("state").textContent = data.finished ? "Debate finished" : (data.mic ? "Listening live" : "Listening");
+  document.getElementById("statebox").classList.toggle("done", data.finished);
+  document.getElementById("stop").style.display = data.finished ? "none" : "";
+  const mic = document.getElementById("mic");
+  mic.style.display = data.mic ? "" : "none";
+  if (data.mic) {
+    document.getElementById("level").style.width = Math.round(data.mic.level * 100) + "%";
+    document.getElementById("heard").textContent = Math.floor(data.mic.heard_s / 60) + ":" + String(Math.floor(data.mic.heard_s % 60)).padStart(2, "0");
+  }
+  const u = data.usage || {};
+  document.getElementById("modes").textContent = (modeNames[u.transcriber_mode] || "") + " · " + (modeNames[u.llm_mode] || "");
+  document.getElementById("counters").innerHTML = 'Source searches <b>' + (u.source_searches || 0) + '</b>' +
+    (u.source_retries ? ' (<b>' + u.source_retries + '</b> retried)' : "") +
+    (u.llm_limit ? ' · AI calls <b>' + u.llm_calls + '</b> of ' + u.llm_limit : "");
+  document.querySelectorAll("#toggles button").forEach(b => {
+    const off = (data.outages || []).includes(b.dataset.part);
+    b.classList.toggle("broken", off);
+    b.textContent = b.textContent.replace(/ — OFF$/, "") + (off ? " — OFF" : "");
+  });
   const claimIds = new Set(data.cards.map(c => c.card_id.split("-c")[0]));
-  document.getElementById("transcript").innerHTML = data.transcript.map(l =>
-    '<div class="line ' + (claimIds.has(l.segment_id) ? "claim" : "") + '"><small>' + esc(l.speaker) + '</small>' + esc(l.text) + '</div>').join("");
+  const speakers = [];
+  document.getElementById("transcript").innerHTML = data.transcript.map(l => {
+    if (!speakers.includes(l.speaker)) speakers.push(l.speaker);
+    return '<div class="line spk' + (speakers.indexOf(l.speaker) % 3) + (claimIds.has(l.segment_id) ? " claim" : "") + '">' +
+      '<span class="time">' + clock(l.start_s) + '</span><span><span class="who">' + esc(l.speaker || "Speaker") + '</span>' + esc(l.text) + '</span></div>';
+  }).join("") || '<div class="empty">Waiting for speech…</div>';
+  document.getElementById("count").textContent = data.cards.length;
   if (data.cards.length) {
     document.getElementById("cards").innerHTML = data.cards.map(c =>
-      '<a class="card" href="/card/' + c.card_id + '"><span>' + esc(c.claim_text) +
-      '<small>' + (c.on_brief ? "" : "Off-brief · ") + (c.decision ? "Decision: " + c.decision + " · " : "") +
-      c.checked.length + ' source(s) checked</small></span>' + pill(c) + '</a>').join("");
+      '<a class="card ' + (c.decision ? "decided" : "") + '" href="/card/' + encodeURIComponent(c.card_id) + '"><div class="top"><span class="claim-text">' + esc(c.claim_text) + '</span>' + pill(c) + '</div>' +
+      '<div class="meta"><span>' + esc(c.speaker || "Speaker") + ' · ' + clock(c.start_s) + '</span>' +
+      (c.on_brief ? "" : '<span class="badge off">Off-brief</span>') +
+      (c.decision ? '<span class="badge ' + esc(c.decision) + '">' + esc(c.decision) + '</span>' : "") +
+      c.checked.map(id => '<span class="chip src">' + esc(names[id] || id) + '</span>').join("") + '</div></a>').join("");
   }
-  if (!data.finished || data.cards.some(c => c.status === "checking")) setTimeout(poll, 1000);
 }
-poll();
+async function poll() {
+  try {
+    const data = await (await fetch("/api/sessions/" + sessionId + "/cards")).json();
+    render(data);
+    if (!data.finished || data.cards.some(c => c.status === "checking")) setTimeout(poll, 1000);
+  } catch (e) { setTimeout(poll, 2000); }
+}
+document.querySelectorAll("#toggles button").forEach(b => b.addEventListener("click", async () => {
+  await fetch("/api/demo/outage", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({component: b.dataset.part, broken: !b.classList.contains("broken")})});
+  render(await (await fetch("/api/sessions/" + sessionId + "/cards")).json());   // refresh labels at once
+}));
+document.getElementById("stop").addEventListener("click", async () => {
+  document.getElementById("stop").disabled = true;
+  await fetch("/api/sessions/" + sessionId + "/stop", {method: "POST"});
+});
+fetch("/api/sources").then(r => r.json()).then(list => { list.forEach(s => names[s.source_id] = s.name); poll(); });
 </script>
 {% endblock %}

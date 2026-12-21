@@ -1,40 +1,52 @@
 {% extends "base.html" %}
 {% block right %}New debate{% endblock %}
 {% block body %}
+<div class="title-row"><h1>Set up a debate</h1></div>
+<p class="hint" style="margin-top:0">Choose what to listen for and which sources count as evidence. You can change nothing once the debate has started, so the cards always show exactly what was checked.</p>
 <div class="cols">
   <div class="panel">
-    <h2>Debate brief</h2>
-    <label for="title">Title</label>
+    <h2><span class="step">1</span> Debate brief</h2>
+    <p class="lead">Tells CheckPoint what to listen for.</p>
+    <label class="field" for="title">Title</label>
     <input id="title" type="text" value="Debate between Candidate A and Candidate B">
-    <label for="topics">Topics (up to 3, separated by commas)</label>
-    <input id="topics" type="text" value="Topic 1, Topic 2, Topic 3">
-    <label for="terms">Key terms (separated by commas)</label>
+    <label class="field" for="topics">Topics (up to 3, separated by commas)</label>
+    <input id="topics" type="text" value="housing, transport, jobs">
+    <label class="field" for="terms">Key terms (separated by commas)</label>
     <input id="terms" type="text" value="waiting list, bus fare, rent, homes, cycle lanes, transport budget, unemployment">
-    <p class="hint">The brief helps CheckPoint recognise claims on these topics. A claim on another topic is still checked and tagged "Off-brief".</p>
+    <p class="hint">Key terms also help the speech recogniser with hard words. A claim on another topic is still checked and tagged "Off-brief".</p>
   </div>
   <div class="panel">
-    <h2>Sources that count as evidence</h2>
+    <h2><span class="step">2</span> Sources that count as evidence</h2>
+    <p class="lead">Only the ticked sources are ever searched.</p>
     <div id="sources"></div>
     <div id="warn"></div>
-    <p class="hint">Every claim card will list which of these were checked.</p>
+    <p class="hint">Every claim card lists which of these were checked.</p>
   </div>
 </div>
 <div id="message"></div>
-<p><button class="primary" id="start">Start debate</button></p>
+<div class="actionbar">
+  <div class="how"><span>1 Listen</span><span>2 Spot claims</span><span>3 Search your sources</span><span>4 Suggest a verdict</span><span>5 You decide</span></div>
+  <button class="primary" id="start">Start debate</button>
+</div>
 <script>
 const box = document.getElementById("sources");
+function esc(s) { const d = document.createElement("div"); d.textContent = s || ""; return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
 function selected() { return [...box.querySelectorAll("input:checked")].map(i => i.value); }
 function refresh() {
   box.querySelectorAll(".source").forEach(d => d.classList.toggle("on", d.querySelector("input").checked));
-  document.getElementById("warn").innerHTML = selected().length === 1
-    ? '<div class="warn">Only one source is selected. Verdicts will reflect that source alone.</div>' : "";
+  const n = selected().length;
+  document.getElementById("warn").innerHTML = n === 1
+    ? '<div class="warn">Only one source is selected. Verdicts will reflect that source alone.</div>'
+    : (n === 0 ? '<div class="warn">Choose at least one source.</div>' : "");
+  document.getElementById("start").disabled = n === 0;
 }
 fetch("/api/sources").then(r => r.json()).then(list => {
   list.forEach(s => {
     const d = document.createElement("label");
     d.className = "source";
-    d.innerHTML = '<input type="checkbox" checked value="' + s.source_id + '"><span>' + s.name +
-                  '<small>' + s.kind + (s.primary ? ", primary source" : ", secondary source") + '</small></span>';
+    d.innerHTML = '<input type="checkbox" checked value="' + esc(s.source_id) + '"><span><b>' + esc(s.name) +
+                  '<span class="tag ' + (s.primary ? "primary" : "") + '">' + (s.primary ? "primary source" : "secondary source") + '</span></b>' +
+                  '<small>' + esc(s.kind) + (s.description ? " · " + esc(s.description) : "") + '</small></span>';
     d.querySelector("input").addEventListener("change", refresh);
     box.appendChild(d);
   });
