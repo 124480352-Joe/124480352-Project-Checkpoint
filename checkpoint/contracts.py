@@ -61,6 +61,7 @@ class AudioChunk:
     start_s: float
     end_s: float
     data: bytes
+    final: bool = False      # True for the last chunk of a recording
 
 
 @dataclass(frozen=True)

@@ -18,6 +18,7 @@ ALLOWED = {
     "review_service": {"contracts"},
     "event_bus": {"contracts"},
     "llm_client": {"contracts"},
+    "outage": {"contracts"},
     "pipeline": {"contracts"},
     "debate_runner": {"contracts"},
     "gateway": {"review_service", "setup_service"},     # only to turn their errors into replies
@@ -50,7 +51,7 @@ def test_components_only_import_what_the_design_allows():
 
 
 def test_every_module_is_covered_by_this_check():
-    modules = {str(p.relative_to(PACKAGE).with_suffix("")).replace("/", ".")
+    modules = {p.relative_to(PACKAGE).with_suffix("").as_posix().replace("/", ".")
                for p in PACKAGE.rglob("*.py") if p.name != "__init__.py"}
     wiring = {"app", "__main__", "contracts", "settings"}      # these are allowed to see everything
     assert modules - wiring == set(ALLOWED), sorted((modules - wiring) ^ set(ALLOWED))

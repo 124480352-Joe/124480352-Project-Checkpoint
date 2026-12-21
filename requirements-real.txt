@@ -1,0 +1,5 @@
+# Only needed to use real models (see README.txt). The default demo does not need these.
+-r requirements.txt
+faster-whisper>=1.0     # speech recognition (also installs numpy)
+pyttsx3>=2.90           # only for tools/make_example_audio.py (computer voices)
+sounddevice>=0.4.6  # only for listening live through a microphone or headset

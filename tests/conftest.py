@@ -20,7 +20,8 @@ def data_dir() -> Path:
 def make_services(tmp_path):
     """Build the whole application with no waiting between audio chunks."""
     def build(**overrides):
-        settings = replace(load_settings(), mode="doubles", replay_speed=0,
+        settings = replace(load_settings(), mode="doubles", transcriber_mode="scripted", llm_mode="standin",
+                           outages=(), replay_speed=0, chunk_seconds=2.0,
                            audio_path=tmp_path / "debate.wav")
         return build_services(settings, **overrides)
     return build
