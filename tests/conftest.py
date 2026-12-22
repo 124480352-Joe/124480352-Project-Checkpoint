@@ -1,4 +1,5 @@
 import json
+import os
 from dataclasses import replace
 from pathlib import Path
 
@@ -9,6 +10,16 @@ from checkpoint.settings import DATA_DIR, load_settings
 
 ALL_SOURCES = ["city_stats", "council_docs", "factchecks"]
 KEY_TERMS = ["waiting list", "bus fare", "rent", "homes", "cycle lanes", "transport budget", "unemployment"]
+
+
+@pytest.fixture(autouse=True)
+def settings_come_only_from_the_test(monkeypatch):
+    """Tests must give the same result on every computer, so a personal .env file and any
+    CHECKPOINT_ or LLM_ settings in the environment are ignored while they run."""
+    monkeypatch.setattr("checkpoint.settings._load_env_file", lambda: None)
+    for name in list(os.environ):
+        if name.startswith(("CHECKPOINT_", "LLM_")) or name == "WHISPER_MODEL":
+            monkeypatch.delenv(name)
 
 
 @pytest.fixture
