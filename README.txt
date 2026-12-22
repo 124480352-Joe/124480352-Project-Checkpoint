@@ -25,10 +25,6 @@ three commands one at a time. On Windows:
 
     pip install -r requirements.txt
 
-On Mac or Linux, use "source .venv/bin/activate" in place of the second
-command.
-
-
 ___________________________________________________________________________
 
 RUN
